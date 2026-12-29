@@ -1,0 +1,34 @@
+Package: nodecode
+Title: Client for 'Cyber v1' Inference and Streamable 'MCP' APIs
+Version: 0.1.0
+Authors@R: person(
+    given = "Foresight Labs",
+    email = "hi@nodecode.ai",
+    role = c("aut", "cre", "cph")
+  )
+Description: A minimal-dependency R client for the 'Nodecode' inference API
+    <https://nodecode.ai/cyber> and Streamable HTTP 'Model Context Protocol'
+    ('MCP') endpoint <https://nodecode.ai/docs/cyber>. Supports
+    'OpenAI'-compatible chat completions, Server-Sent Events ('SSE') streaming,
+    reasoning trace extraction, tool calling, multi-turn conversation state
+    with prompt-cache usage tracking, 'Image v1' generation, model catalog and
+    account usage queries, typed error conditions, and optional 'ellmer'
+    interoperability using only base R, 'curl', and 'jsonlite'.
+License: MIT + file LICENSE
+URL: https://nodecode.ai/cyber,
+        https://github.com/nodecode-ai/nodecode-r
+BugReports: https://github.com/nodecode-ai/nodecode-r/issues
+Depends: R (>= 4.1.0)
+Imports: curl, jsonlite, stats, utils
+Suggests: ellmer, knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Encoding: UTF-8
+Language: en-US
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-12-02 03:08:18 UTC; vise
+Author: Foresight Labs [aut, cre, cph]
+Maintainer: Foresight Labs <hi@nodecode.ai>
+Repository: CRAN
+Date/Publication: 2026-12-29 16:30:02 UTC

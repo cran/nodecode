@@ -1,0 +1,103 @@
+---
+title: "Getting Started with nodecode"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with nodecode}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+library(nodecode)
+```
+
+## Overview
+
+`nodecode` is a minimal-dependency R client (`curl` + `jsonlite`) for the
+[Nodecode Cyber v1](https://nodecode.ai/cyber) inference API (`nodecode-cyber-v1`,
+`nodecode-decide-v1`, `nodecode-image-v1`) and the Streamable HTTP Model Context
+Protocol (MCP) endpoint (`https://nodecode.ai/mcp`).
+
+## Configuring a client
+
+Create an API key (`sk-nc-...`) at <https://nodecode.ai/account/keys> and store
+it in `NODECODE_API_KEY`:
+
+```{r client}
+client <- nodecode_client(api_key = "")
+client
+```
+
+## Building messages and tool schemas
+
+```{r builders}
+msg <- nodecode_message("user", "Inspect open ports 22/tcp and 8080/tcp.")
+tool <- nodecode_tool(
+  name = "fetch_banner",
+  description = "Retrieve a service banner from an authorized target.",
+  parameters = list(
+    type = "object",
+    properties = list(port = list(type = "integer")),
+    required = list("port")
+  )
+)
+str(tool)
+```
+
+## Sending chat and streaming requests
+
+Cyber v1 thinks before answering, and `max_tokens` covers both reasoning and
+final output tokens:
+
+```{r chat, eval = FALSE}
+client <- nodecode_client()
+
+resp <- nodecode_chat(
+  client,
+  messages = "Audit this Dockerfile for privilege escalation.",
+  model = NODECODE_MODEL_CYBER_V1,
+  max_tokens = 800L
+)
+
+nodecode_reasoning(resp)
+nodecode_text(resp)
+```
+
+Streaming uses Server-Sent Events (SSE) and invokes `callback(chunk)` live:
+
+```{r stream, eval = FALSE}
+resp <- nodecode_chat_stream(
+  client,
+  messages = "Summarize Linux capability hardening in 3 bullets.",
+  max_tokens = 600L,
+  callback = function(chunk) {
+    delta <- chunk$choices[[1L]]$delta$content
+    if (!is.null(delta)) cat(delta)
+  }
+)
+```
+
+## Prompt-cache cost estimation
+
+Multi-turn agent loops benefit from prefix caching (`$0.009/M` cached input on
+Cyber v1 up to 262,144 prompt tokens, `4x` above that threshold):
+
+```{r cost}
+nodecode_estimate_cost(list(
+  prompt_tokens = 120000L,
+  completion_tokens = 1500L,
+  prompt_tokens_details = list(cached_tokens = 108000L)
+))
+```
+
+## Streamable HTTP MCP client
+
+```{r mcp, eval = FALSE}
+mcp <- nodecode_mcp_client()
+nodecode_mcp_initialize(mcp)
+nodecode_mcp_list_tools(mcp)
+```
